@@ -5,6 +5,10 @@
  *
  * `overrideAccess: true` is intentional — AuditLog has no public create access
  * (it is append-only, system-written); this helper is the only writer.
+ *
+ * It stores `before`/`after` verbatim, so callers must pass a whitelisted snapshot
+ * (e.g. `attendanceSnapshot`), never a hook `doc`: hook docs are populated to the
+ * request depth and would copy related PII into a log that can't be erased.
  */
 import type { PayloadRequest } from 'payload'
 
