@@ -13,6 +13,7 @@ import type {
 import { Forbidden } from 'payload'
 
 import { advisorActiveClassroomIds, isAdmin } from '@/access'
+import { attendanceSnapshot } from '@/lib/audit/attendanceSnapshot'
 import { writeAuditLog } from '@/lib/audit/writeAuditLog'
 import { toThaiDay, todayThai } from '@/lib/date/thaiDay'
 
@@ -108,7 +109,11 @@ export const setSnapshotAndEnforce: CollectionBeforeChangeHook = async ({ data, 
   return data
 }
 
-/** Audit create/backdate/edit. Backdate = created for a day before today (Bangkok). */
+/**
+ * Audit create/backdate/edit. Backdate = created for a day before today (Bangkok).
+ * before/after go through the whitelist snapshot: `doc` is populated to the request
+ * depth, and a populated Student must never be copied into the append-only log.
+ */
 export const auditAttendanceChange: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req }) => {
   const action =
     operation === 'create' ? ((doc.date as string) < todayThai() ? 'backdate' : 'create') : 'edit'
@@ -117,20 +122,20 @@ export const auditAttendanceChange: CollectionAfterChangeHook = async ({ doc, pr
     collectionSlug: 'attendance-records',
     documentId: doc.id as number | string,
     action,
-    before: operation === 'create' ? null : previousDoc,
-    after: doc,
+    before: operation === 'create' ? null : attendanceSnapshot(previousDoc),
+    after: attendanceSnapshot(doc),
   })
   return doc
 }
 
-/** Audit delete. */
+/** Audit delete (whitelist snapshot, as above). */
 export const auditAttendanceDelete: CollectionAfterDeleteHook = async ({ doc, req }) => {
   await writeAuditLog({
     req,
     collectionSlug: 'attendance-records',
     documentId: doc.id as number | string,
     action: 'delete',
-    before: doc,
+    before: attendanceSnapshot(doc),
     after: null,
   })
   return doc
