@@ -9,6 +9,8 @@ export const AuditLog: CollectionConfig = {
     plural: 'บันทึกการเปลี่ยนแปลง',
   },
   admin: {
+    // No "API" tab on edit views: a raw-JSON developer tool with a hard-coded English label.
+    hideAPIURL: true,
     useAsTitle: 'documentId',
     defaultColumns: ['timestamp', 'collectionSlug', 'action', 'actor', 'documentId'],
     group: 'การเช็คชื่อ',

@@ -61,6 +61,8 @@ export const Student: CollectionConfig = {
     plural: 'นักเรียน',
   },
   admin: {
+    // No "API" tab on edit views: a raw-JSON developer tool with a hard-coded English label.
+    hideAPIURL: true,
     useAsTitle: 'studentId',
     defaultColumns: ['studentId', 'firstName', 'lastName', 'classroom', 'status'],
     group: 'ข้อมูลหลัก',
