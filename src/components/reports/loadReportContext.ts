@@ -6,8 +6,8 @@ import { listActivities, type RollCallActivity } from '@/lib/attendance/rollCall
 import { requireUser } from '@/lib/auth/currentUser'
 import { todayThai } from '@/lib/date/thaiDay'
 import type { ActivityFilter } from '@/lib/reports/aggregate'
-import { parseRange, quickRanges, type RangeNotice } from '@/lib/reports/dateRange'
-import { listReportClassrooms, loadActiveTerm } from '@/lib/reports/queries'
+import { parseRange, quickRanges, reportYearBounds, type RangeNotice } from '@/lib/reports/dateRange'
+import { listReportClassrooms, loadActiveTerm, loadTermDays } from '@/lib/reports/queries'
 
 export type ReportSearchParams = Promise<{
   activity?: string | string[]
@@ -45,10 +45,11 @@ export async function loadReportContext(searchParams: ReportSearchParams, option
   const params = await searchParams
   const payload = await getPayload({ config })
   const req = await createLocalReq({ user }, payload)
-  const [classrooms, activeTerm, activities] = await Promise.all([
+  const [classrooms, activeTerm, activities, termDays] = await Promise.all([
     listReportClassrooms(req),
     loadActiveTerm(req),
     listActivities(req),
+    loadTermDays(req),
   ])
 
   const today = todayThai()
@@ -62,6 +63,8 @@ export async function loadReportContext(searchParams: ReportSearchParams, option
   const classroom = classrooms.find((c) => String(c.id) === one(params.classroom)) ?? classrooms[0] ?? null
   const activity = parseActivity(one(params.activity), activities)
   const activityName = new Map(activities.map((a) => [a.id, a.name]))
+  // The พ.ศ. dropdown's span for the report date pickers.
+  const years = reportYearBounds(today, termDays)
 
   return {
     activities,
@@ -74,5 +77,6 @@ export async function loadReportContext(searchParams: ReportSearchParams, option
     range,
     req,
     today,
+    years,
   }
 }

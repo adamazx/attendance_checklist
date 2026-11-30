@@ -28,7 +28,7 @@ const TITLE = 'กราฟการมาเรียน'
 const linkClass = 'rounded-full border border-brand-gold px-3 py-1 text-sm font-medium text-brand-red-dark no-underline hover:bg-gold-pale'
 
 export default async function Page(props: { searchParams: ReportSearchParams }) {
-  const { activities, classroom, classrooms, quick, range, stats, today } = await loadHomeroomStats(props.searchParams)
+  const { activities, classroom, classrooms, quick, range, stats, today, years } = await loadHomeroomStats(props.searchParams)
   if (!classroom || !stats) {
     return (
       <div className="mt-6">
@@ -67,6 +67,7 @@ export default async function Page(props: { searchParams: ReportSearchParams }) 
         range={range}
         showActivity={false}
         today={today}
+        years={years}
       />
       <RangeNotices notices={range.notices} />
 

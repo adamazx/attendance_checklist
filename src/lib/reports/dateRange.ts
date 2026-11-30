@@ -133,3 +133,30 @@ export const resolveExportRange = (
   if (daysBetween(from, to) + 1 > MAX_RANGE_DAYS) return { error: 'too_long', ok: false }
   return { ok: true, range: { from, to } }
 }
+
+/** How many calendar years back the report date pickers reach at least, for history. */
+export const REPORT_YEARS_BACK = 5
+
+/**
+ * The พ.ศ. dropdown's year span (ค.ศ. years) for the report date pickers, from data
+ * and today rather than a fixed list: from REPORT_YEARS_BACK before this year (or
+ * the earliest dated term, if older) to the later of this calendar year and the last
+ * day the active academic year's terms reach — term 2 of ปีการศึกษา 2569 ends in 2570.
+ */
+export const reportYearBounds = (
+  today: string,
+  terms: readonly { activeYear: boolean; from?: string | null; to?: string | null }[],
+): { maxYear: number; minYear: number } => {
+  const yearOf = (day: string): number => Number(day.slice(0, 4))
+  const current = yearOf(today)
+  let minYear = current - REPORT_YEARS_BACK
+  let maxYear = current
+  for (const t of terms) {
+    for (const day of [t.from, t.to]) {
+      if (!day || !isRealThaiDay(day)) continue
+      minYear = Math.min(minYear, yearOf(day))
+      if (t.activeYear) maxYear = Math.max(maxYear, yearOf(day))
+    }
+  }
+  return { maxYear, minYear }
+}

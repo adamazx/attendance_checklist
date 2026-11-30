@@ -11,9 +11,6 @@ import type { DateRange, QuickRange } from '@/lib/reports/dateRange'
 import { activityLinkParams, activityParam } from './loadReportContext'
 import type { ReportClassroom } from '@/lib/reports/queries'
 
-/** How many years back the พ.ศ. dropdown reaches, for history reports. */
-const YEARS_BACK = 5
-
 const quickClass = 'rounded-full border border-brand-gold px-3 py-1 text-sm font-medium no-underline'
 
 /**
@@ -35,10 +32,12 @@ export function ReportFilters(props: {
   /** false for the homeroom-only pages (stats, charts). */
   showActivity?: boolean
   today: string
+  /** The พ.ศ. dropdown's span (ค.ศ. years), from loadReportContext's reportYearBounds. */
+  years: { maxYear: number; minYear: number }
 }) {
   const { activities, activity, classroomId, classrooms, linkParams = {}, path, quick, range, showActivity = true, today } =
     props
-  const minYear = Number(today.slice(0, 4)) - YEARS_BACK
+  const { maxYear, minYear } = props.years
 
   return (
     <div className="mb-4 rounded-xl bg-surface p-3 shadow-card print:hidden">
@@ -48,11 +47,11 @@ export function ReportFilters(props: {
         {showActivity && <ActivitySelect activities={activities} includeAll selected={activityParam(activity)} />}
         <fieldset>
           <legend className="font-semibold">ตั้งแต่</legend>
-          <ThaiDatePicker key={range.from} minYear={minYear} name="from" today={today} value={range.from} />
+          <ThaiDatePicker key={range.from} maxYear={maxYear} minYear={minYear} name="from" today={today} value={range.from} />
         </fieldset>
         <fieldset>
           <legend className="font-semibold">ถึง</legend>
-          <ThaiDatePicker key={range.to} minYear={minYear} name="to" today={today} value={range.to} />
+          <ThaiDatePicker key={range.to} maxYear={maxYear} minYear={minYear} name="to" today={today} value={range.to} />
         </fieldset>
         <button
           className="min-h-11 cursor-pointer rounded-lg border border-brand-gold bg-surface px-4 font-semibold text-brand-red-dark hover:bg-gold-pale"
