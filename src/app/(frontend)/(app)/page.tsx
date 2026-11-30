@@ -62,7 +62,7 @@ function tilesForRole(role: string): HomeTileProps[] {
 
 const accountTiles: HomeTileProps[] = [
   { href: '/change-password', icon: '🔑', label: 'เปลี่ยนรหัสผ่าน', tone: 'green' },
-  { icon: '🚪', label: 'Logout', logout: true, tone: 'danger' },
+  { icon: '🚪', label: 'ออกจากระบบ', logout: true, tone: 'danger' },
 ]
 
 export default async function HomePage() {

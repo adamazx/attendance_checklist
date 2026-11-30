@@ -85,6 +85,41 @@ export const loadActiveTerm = async (req: PayloadRequest): Promise<DateRange | n
 }
 
 /**
+ * Every dated term as calendar days, flagged when it belongs to the active academic
+ * year — what the report date pickers' พ.ศ. year span is built from.
+ */
+export const loadTermDays = async (
+  req: PayloadRequest,
+): Promise<{ activeYear: boolean; from: string | null; to: string | null }[]> => {
+  const [terms, activeYears] = await Promise.all([
+    req.payload.find({
+      collection: 'terms',
+      select: { academicYear: true, endDate: true, startDate: true },
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      overrideAccess: false,
+      req,
+    }),
+    req.payload.find({
+      collection: 'academic-years',
+      where: { isActive: { equals: true } },
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      overrideAccess: false,
+      req,
+    }),
+  ])
+  const active = new Set(activeYears.docs.map((y) => y.id))
+  return terms.docs.map((t) => ({
+    activeYear: active.has(relId(t.academicYear) as number),
+    from: t.startDate ? toThaiDay(t.startDate) : null,
+    to: t.endDate ? toThaiDay(t.endDate) : null,
+  }))
+}
+
+/**
  * The records in a date range for a classroom (by snapshot) or a student, optionally
  * one status. Bounded by the range (at most MAX_RANGE_DAYS) and fetched slim.
  */

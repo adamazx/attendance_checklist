@@ -70,6 +70,8 @@ export const StudentPhotos: CollectionConfig = {
     plural: 'รูปนักเรียน',
   },
   admin: {
+    // No "API" tab on edit views: a raw-JSON developer tool with a hard-coded English label.
+    hideAPIURL: true,
     group: 'ข้อมูลหลัก',
     defaultColumns: ['filename', 'student', 'updatedAt'],
     description: `รูปนักเรียน 1 รูปต่อ 1 คน (JPG/PNG ไม่เกิน ${MAX_PHOTO_MB}MB)`,

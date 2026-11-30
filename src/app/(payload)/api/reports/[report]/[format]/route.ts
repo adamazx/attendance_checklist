@@ -6,7 +6,9 @@
  * the same view loaders and aggregate.ts numbers. Signed out → redirect to /login,
  * like the page. Unlike the page — which quietly falls back to the first room — a
  * `classroom` (or `student`) param outside the user's scope is a 403, so a file is
- * never silently about something other than what was asked for.
+ * never silently about something other than what was asked for. Likewise a range the
+ * page would swap or shorten is a 400 (resolveExportRange); only a future end is
+ * clamped to today.
  *
  * Takes precedence over the `/api/[...slug]` catch-all (more specific segments win).
  */
@@ -14,7 +16,8 @@ import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
 import { EXPORT_TARGETS, paramAllowed } from '@/components/reports/exportTargets'
-import { loadReportContext } from '@/components/reports/loadReportContext'
+import { loadReportContext, one } from '@/components/reports/loadReportContext'
+import { EXPORT_RANGE_ERROR_MESSAGES, resolveExportRange } from '@/lib/reports/dateRange'
 import { contentDisposition } from '@/lib/reports/export/filename'
 import { renderPdf } from '@/lib/reports/export/pdf/render'
 import { PLAIN_TEMPLATE } from '@/lib/reports/export/pdf/templates/plain'
@@ -46,7 +49,15 @@ export async function GET(request: NextRequest, props: { params: Promise<{ forma
   const { classroom } = ctx
   if (!classroom || !paramAllowed(ctx.params.classroom, ctx.classrooms)) return forbidden()
 
-  const result = await EXPORT_TARGETS[report]({ ...ctx, classroom })
+  // A file can't show the page's "range adjusted" notice, so a range the page would
+  // swap or shorten (or can't read) is refused rather than silently changed.
+  const checked = resolveExportRange({ from: one(ctx.params.from), to: one(ctx.params.to) }, ctx.today)
+  if (!checked.ok) {
+    return NextResponse.json({ error: EXPORT_RANGE_ERROR_MESSAGES[checked.error] }, { status: 400 })
+  }
+
+  const range = { ...checked.range, notices: [] }
+  const result = await EXPORT_TARGETS[report]({ ...ctx, classroom, range })
   if ('forbidden' in result) return forbidden()
 
   const { doc } = result
@@ -57,7 +68,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ forma
         'Cache-Control': 'private, no-store',
         'Content-Disposition': contentDisposition(
           `${doc.filenameBase}.${format}`,
-          `report-${report}-${ctx.range.from}_${ctx.range.to}.${format}`,
+          `report-${report}-${range.from}_${range.to}.${format}`,
         ),
         'Content-Type': EXPORT_FORMATS[format],
       },

@@ -37,6 +37,8 @@ export const Activity: CollectionConfig = {
     plural: 'วิชา/กิจกรรม',
   },
   admin: {
+    // No "API" tab on edit views: a raw-JSON developer tool with a hard-coded English label.
+    hideAPIURL: true,
     useAsTitle: 'name',
     defaultColumns: ['name', 'type', 'description'],
     group: 'ข้อมูลหลัก',

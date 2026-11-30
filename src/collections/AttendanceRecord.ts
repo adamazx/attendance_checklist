@@ -29,6 +29,8 @@ export const AttendanceRecord: CollectionConfig = {
     plural: 'การเช็คชื่อ',
   },
   admin: {
+    // No "API" tab on edit views: a raw-JSON developer tool with a hard-coded English label.
+    hideAPIURL: true,
     useAsTitle: 'date',
     defaultColumns: ['student', 'date', 'activity', 'status', 'classroom', 'recordedBy'],
     group: 'การเช็คชื่อ',

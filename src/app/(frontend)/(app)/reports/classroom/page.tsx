@@ -29,7 +29,7 @@ const TITLE = 'รายงานรายห้อง'
 
 export default async function Page(props: { searchParams: ReportSearchParams }) {
   const ctx = await loadReportContext(props.searchParams)
-  const { activities, activity, activityName, classroom, classrooms, quick, range, today } = ctx
+  const { activities, activity, activityName, classroom, classrooms, quick, range, today, years } = ctx
   if (!classroom) {
     return (
       <div className="mt-6">
@@ -58,6 +58,7 @@ export default async function Page(props: { searchParams: ReportSearchParams }) 
         quick={quick}
         range={range}
         today={today}
+        years={years}
       />
       <RangeNotices notices={range.notices} />
 

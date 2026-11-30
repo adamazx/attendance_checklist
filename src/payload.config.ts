@@ -3,7 +3,6 @@ import { postgresAdapter, sql } from '@payloadcms/db-postgres'
 import { uniqueIndex } from '@payloadcms/db-postgres/drizzle/pg-core'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
-import { en } from '@payloadcms/translations/languages/en'
 import { th } from '@payloadcms/translations/languages/th'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -48,9 +47,20 @@ const s3 = readS3Env(process.env)
 export default buildConfig({
   serverURL,
   csrf: extraOrigins,
+  // Thai only: with a second language the admin follows the browser's Accept-Language
+  // and staff with an English browser got an English /admin.
   i18n: {
     fallbackLanguage: 'th',
-    supportedLanguages: { th, en },
+    supportedLanguages: { th },
+    // Keys Payload's th pack still leaves in English, for screens the admin uses.
+    translations: {
+      th: {
+        general: {
+          // Toast after a bulk delete in a collection list.
+          deletedCountSuccessfully: 'ลบ{{label}}สำเร็จ {{count}} รายการ',
+        },
+      },
+    },
   },
   // No anonymous usage pings to payloadcms.com (server start / admin load).
   telemetry: false,
@@ -59,6 +69,8 @@ export default buildConfig({
     // Built-in initials avatar: the default ('gravatar') makes every admin browser
     // request gravatar.com with a hash of the user's email.
     avatar: 'default',
+    // Browser-tab title: "แดชบอร์ด - ระบบครูที่ปรึกษา" instead of "… - Payload".
+    meta: { titleSuffix: '- ระบบครูที่ปรึกษา' },
     importMap: {
       baseDir: path.resolve(dirname),
     },
@@ -74,6 +86,7 @@ export default buildConfig({
         },
         importStudents: {
           Component: '/components/ImportStudents/ImportStudentsView#default',
+          meta: { title: 'นำเข้านักเรียน' },
           path: '/import-students',
         },
       },

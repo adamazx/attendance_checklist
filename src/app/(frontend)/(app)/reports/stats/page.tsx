@@ -32,7 +32,7 @@ function Stat(props: { className?: string; label: string; value: React.ReactNode
 }
 
 export default async function Page(props: { searchParams: ReportSearchParams }) {
-  const { activities, classroom, classrooms, quick, range, stats, today } = await loadHomeroomStats(props.searchParams)
+  const { activities, classroom, classrooms, quick, range, stats, today, years } = await loadHomeroomStats(props.searchParams)
   if (!classroom || !stats) {
     return (
       <div className="mt-6">
@@ -59,6 +59,7 @@ export default async function Page(props: { searchParams: ReportSearchParams }) 
         range={range}
         showActivity={false}
         today={today}
+        years={years}
       />
       <RangeNotices notices={range.notices} />
 

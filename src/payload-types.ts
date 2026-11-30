@@ -185,7 +185,13 @@ export interface Term {
   id: number;
   term: '1' | '2';
   academicYear: number | AcademicYear;
+  /**
+   * ปฏิทินนี้แสดงปี ค.ศ. — พ.ศ. 2569 = ค.ศ. 2026, พ.ศ. 2570 = ค.ศ. 2027
+   */
   startDate?: string | null;
+  /**
+   * ปฏิทินนี้แสดงปี ค.ศ. — พ.ศ. 2569 = ค.ศ. 2026, พ.ศ. 2570 = ค.ศ. 2027
+   */
   endDate?: string | null;
   isActive?: boolean | null;
   updatedAt: string;
