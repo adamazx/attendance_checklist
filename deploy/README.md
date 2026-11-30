@@ -43,29 +43,40 @@ C="docker compose -f docker-compose.prod.yml --env-file deploy/.env.production"
 
 ### First admin (loopback only)
 
-The password is read from a prompt, so it is not saved in shell history or shown in the process list (`printf` and `read` are shell builtins). Avoid `"` and `\` in these values; they are not JSON-escaped.
+> ⚠️ **Never POST to first-register unless `/api/users/init` says `"initialized":false` right before.** That includes "just checking it's closed" afterwards: on staging, a probe POST became an admin. To check that it is closed, read `/api/users/init` (below), never POST.
+
+The block below only POSTs when `init` reports `false`. The password is read from a prompt and passed on stdin, so it is not saved in shell history or shown in the process list (`printf` and `read` are shell builtins; the name and email go through the environment). The JSON is built with Python's `json.dumps`, so values containing `"` or `\` are escaped correctly.
 
 ```sh
 ADMIN_EMAIL='admin@example.ac.th'        # placeholder
 ADMIN_NAME='ชื่อ นามสกุล'                  # placeholder (fullName)
-read -rs -p 'Admin password: ' ADMIN_PW; echo
-printf '{"email":"%s","password":"%s","confirmPassword":"%s","fullName":"%s","role":"admin"}' \
-  "$ADMIN_EMAIL" "$ADMIN_PW" "$ADMIN_PW" "$ADMIN_NAME" \
-  | curl -fsS -o /dev/null -w 'first-register: %{http_code}\n' \
-      -H 'Content-Type: application/json' --data-binary @- \
-      http://127.0.0.1:3000/api/users/first-register
-unset ADMIN_PW
+if curl -fsS http://127.0.0.1:3000/api/users/init | grep -Eq '"initialized": ?false'; then
+  read -rs -p 'Admin password: ' ADMIN_PW; echo
+  printf '%s' "$ADMIN_PW" \
+    | ADMIN_EMAIL="$ADMIN_EMAIL" ADMIN_NAME="$ADMIN_NAME" python3 -c 'import json,os,sys; pw=sys.stdin.read(); print(json.dumps({"email": os.environ["ADMIN_EMAIL"], "password": pw, "confirmPassword": pw, "fullName": os.environ["ADMIN_NAME"], "role": "admin"}))' \
+    | curl -fsS -o /dev/null -w 'first-register: %{http_code}\n' \
+        -H 'Content-Type: application/json' --data-binary @- \
+        http://127.0.0.1:3000/api/users/first-register
+  unset ADMIN_PW
+else
+  echo 'STOP: /api/users/init is not "initialized":false (an admin exists, or the app is down). Do not POST.'
+fi
 ```
 
-Expect `first-register: 200`. Once a user exists, first-register refuses any further request.
+Expect `first-register: 200`. Then confirm it is closed **without POSTing**:
+
+```sh
+curl -fsS http://127.0.0.1:3000/api/users/init; echo    # → {"initialized":true}
+```
 
 ## Routine deploy
 
 ```sh
 git pull --ff-only
 # The dump holds real student data: owner-only permissions; delete/rotate it per the backup policy.
-umask 077 && mkdir -p ~/backups && chmod 700 ~/backups
-$C exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ~/backups/pre-deploy-$(date +%F-%H%M).dump
+# The subshell keeps umask 077 from sticking to the rest of the session.
+( umask 077; mkdir -p ~/backups; chmod 700 ~/backups
+  $C exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ~/backups/pre-deploy-$(date +%F-%H%M).dump )
 docker tag mtyk-app:latest mtyk-app:prev      # keep the running image for rollback
 $C --profile migrate build                    # app AND migrate (see the note above)
 $C run --rm -T migrate
@@ -86,7 +97,7 @@ If the deploy being rolled back **ran a migration**, the old image may not match
 
 ## Staging
 
-Use the same stack with a test `APP_DOMAIN` (e.g. a `staging.` subdomain), an empty DB and **fake** data only. Turn on the Caddyfile's commented `acme_ca` (Let's Encrypt staging) line for trial runs. To go live:
+Use the same stack with a test `APP_DOMAIN` (e.g. a `staging.` subdomain), an empty DB and **fake** data only. Turn on the Caddyfile's commented `acme_ca` (Let's Encrypt staging) line for trial runs.
 
 For staging too, follow the first-deploy order: create the admin over loopback before Caddy starts. To go live:
 
