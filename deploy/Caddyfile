@@ -36,13 +36,16 @@
 		-Via
 	}
 
-	# JSON access log for host fail2ban. URLs carry student/classroom IDs, so keep
-	# retention short (~7 files / 7 days).
+	# Access log has client IPs + URIs with student/classroom IDs. Privacy notice: kept ≤ 30 days.
+	# Rolled every 24h (or at 20MiB); rolled files deleted after 29 days (roll_keep_for has
+	# day resolution, rounded up) → oldest line ≤ 1 + 29 = 30 days. roll_keep must stay ≥ 30.
+	# The host also runs a daily cleanup timer as a safety net (VPS runbook).
 	log {
 		output file /var/log/caddy/access.log {
 			roll_size 20MiB
-			roll_keep 7
-			roll_keep_for 168h
+			roll_interval 24h
+			roll_keep 30
+			roll_keep_for 696h
 		}
 		format json
 	}
