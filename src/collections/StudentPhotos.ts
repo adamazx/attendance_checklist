@@ -95,7 +95,9 @@ export const StudentPhotos: CollectionConfig = {
     // unless `withMetadata` is set: keep `withMetadata` UNSET on this collection.
     // Without resizeOptions the original is stored byte-for-byte, metadata included.
     resizeOptions: { width: 1200, height: 1200, fit: 'inside', withoutEnlargement: true },
-    imageSizes: [{ name: 'thumbnail', width: 240 }],
+    // disableListColumn: keep the size's raw sub-fields ("Sizes > Thumbnail > URL", …,
+    // English labels) out of the list/join column pickers. Admin-only, no schema change.
+    imageSizes: [{ name: 'thumbnail', width: 240, admin: { disableListColumn: true } }],
     adminThumbnail: 'thumbnail',
     // Minors' photos: never cached by a CDN/shared cache, nor kept in the browser
     // cache of a shared school computer after logout. Applied by Payload's
@@ -130,5 +132,11 @@ export const StudentPhotos: CollectionConfig = {
         return taken.totalDocs === 0 ? true : 'นักเรียนคนนี้มีรูปอยู่แล้ว — แก้ไขรูปเดิมแทนการเพิ่มใหม่'
       }) as RelationshipFieldSingleValidation,
     },
+    // Thai labels for Payload's built-in upload fields whose labels are hard-coded
+    // English (shown in the column picker). Label only: Payload deep-merges these
+    // over its base upload fields, so the schema is unchanged.
+    { name: 'url', type: 'text', label: 'ลิงก์ไฟล์' },
+    { name: 'thumbnailURL', type: 'text', label: 'ลิงก์รูปย่อ' },
+    { name: 'mimeType', type: 'text', label: 'ชนิดไฟล์' },
   ],
 }
