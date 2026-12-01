@@ -16,7 +16,7 @@ Project memory for Claude Code. Keep concise. Modular rules live in `.claude/rul
 - **Backend/CMS:** Payload 3, running in-app (same Next.js app) — admin UI, auth, RBAC, Local/REST/GraphQL APIs
 - **Database:** Postgres via Neon (Payload Postgres adapter)
 - **Charts:** Recharts or Chart.js
-- **Deploy:** Vercel (Next + Payload co-hosted)
+- **Deploy:** self-hosted Docker Compose on a VPS (app + Postgres + Caddy) — steps in [`deploy/README.md`](deploy/README.md)
 
 ## Repo layout
 
