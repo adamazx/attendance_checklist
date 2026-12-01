@@ -262,7 +262,11 @@ export const Student: CollectionConfig = {
       collection: 'student-photos',
       on: 'student',
       label: 'รูปนักเรียน',
-      admin: { description: 'อัปโหลดรูปได้ที่เมนู "รูปนักเรียน" แล้วเลือกนักเรียนคนนี้' },
+      admin: {
+        description: 'อัปโหลดรูปได้ที่เมนู "รูปนักเรียน" แล้วเลือกนักเรียนคนนี้',
+        // Thumbnail + file name, and when it changed — not ID/URL/MIME Type.
+        defaultColumns: ['filename', 'updatedAt'],
+      },
     },
     {
       name: 'dlaRaw',
