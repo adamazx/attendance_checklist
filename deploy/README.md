@@ -72,6 +72,7 @@ curl -fsS http://127.0.0.1:3000/api/users/init; echo    # → {"initialized":tru
 ## Routine deploy
 
 ```sh
+git status --short                            # must be empty: a locally modified tracked file (e.g. deploy/Caddyfile) makes the pull fail — resolve it first
 git pull --ff-only
 # The dump holds real student data: owner-only permissions; delete/rotate it per the backup policy.
 # The subshell keeps umask 077 from sticking to the rest of the session.
@@ -83,6 +84,8 @@ $C run --rm -T migrate
 $C up -d
 curl -fsS http://127.0.0.1:3000/api/health
 ```
+
+If the pulled commits change `deploy/Caddyfile`, also run `$C up -d --force-recreate caddy`. The Caddyfile is a single-file bind mount, bound to the file's inode; `git pull` writes a new file, so the running container keeps reading the old one and `caddy reload` is not enough.
 
 The pre-deploy dump is a full copy of student data. Don't leave it around: delete it once the deploy is confirmed good, or let the host backup rotation remove it.
 
