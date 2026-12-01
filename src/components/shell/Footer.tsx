@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import React from 'react'
 
 import {
@@ -29,7 +30,11 @@ export function Footer() {
           <a className={linkClass} href={SCHOOL_WEBSITE} rel="noopener noreferrer" target="_blank">
             {new URL(SCHOOL_WEBSITE).host}
           </a>
-          {SCHOOL_PRIVACY_URL ? (
+          {SCHOOL_PRIVACY_URL?.startsWith('/') ? (
+            <Link className={linkClass} href={SCHOOL_PRIVACY_URL}>
+              นโยบายความเป็นส่วนตัว
+            </Link>
+          ) : SCHOOL_PRIVACY_URL ? (
             <a className={linkClass} href={SCHOOL_PRIVACY_URL} rel="noopener noreferrer" target="_blank">
               นโยบายความเป็นส่วนตัว
             </a>
