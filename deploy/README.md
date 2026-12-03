@@ -85,7 +85,7 @@ $C up -d
 curl -fsS http://127.0.0.1:3000/api/health
 ```
 
-If the pulled commits change `deploy/Caddyfile`, also run `$C up -d --force-recreate caddy`. The Caddyfile is a single-file bind mount, bound to the file's inode; `git pull` writes a new file, so the running container keeps reading the old one and `caddy reload` is not enough.
+If the pulled commits change `deploy/Caddyfile` (to check, run `git diff --name-only ORIG_HEAD HEAD` right after `git pull --ff-only`: it lists the files the pull changed), also run `$C up -d --force-recreate caddy`. The Caddyfile is a single-file bind mount, bound to the file's inode; `git pull` writes a new file, so the running container keeps reading the old one and `caddy reload` is not enough.
 
 The pre-deploy dump is a full copy of student data. Don't leave it around: delete it once the deploy is confirmed good, or let the host backup rotation remove it.
 
