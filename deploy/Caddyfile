@@ -37,9 +37,11 @@
 	}
 
 	# Access log has client IPs + URIs with student/classroom IDs. Privacy notice: kept ≤ 30 days.
-	# Rolled every 24h (or at 20MiB); rolled files deleted after 29 days (roll_keep_for has
-	# day resolution, rounded up) → oldest line ≤ 1 + 29 = 30 days. roll_keep must stay ≥ 30.
-	# The host also runs a daily cleanup timer as a safety net (VPS runbook).
+	# Caddy rolls every 24h (counted from the first write after Caddy starts; restarts reset it)
+	# or at 20MiB, and deletes rolled files only when it rolls, so roll_keep_for alone can keep
+	# lines for ~31+ days. The guarantee is the host timer caddy-log-retention (hourly, VPS
+	# runbook step 19.1e): deletes rolled files whose first line is > 29 days old, and
+	# copytruncates access.log if its first line is > 48h old. roll_keep must stay >= 30.
 	log {
 		output file /var/log/caddy/access.log {
 			roll_size 20MiB
